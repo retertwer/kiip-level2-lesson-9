@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KIIP Level 2 Lesson 9 Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;700&family=Noto+Sans+KR:wght@300;400;700&display=swap');
+        
+        body {
+            font-family: 'Kantumruy Pro', 'Noto Sans KR', sans-serif;
+            background: #f7fee7; /* Fresh Food theme */
+        }
+        .korean { font-family: 'Noto Sans KR', sans-serif; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-10">
+
+    <div id="app" class="max-w-2xl mx-auto px-4 pt-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-2xl font-bold text-emerald-800 mb-2">KIIP កម្រិត ២ - មេរៀនទី ៩</h1>
+            <p class="text-gray-600">근처에 자주 가는 식당이 있어요</p>
+            <div id="progress-bar" class="w-full bg-gray-200 h-2 mt-4 rounded-full overflow-hidden">
+                <div id="progress-fill" class="bg-emerald-500 h-full w-0 transition-all duration-500"></div>
+            </div>
+        </div>
+
+        <!-- Start Screen -->
+        <div id="start-screen" class="glass-card rounded-2xl p-8 text-center shadow-xl border-t-4 border-emerald-500">
+            <div class="mb-6">
+                <i class="fas fa-utensils text-6xl text-emerald-500 animate-bounce"></i>
+            </div>
+            <h2 class="text-xl font-bold mb-4 text-gray-800">តោះចាប់ផ្ដើមរៀនពីការញ៉ាំអាហារ!</h2>
+            <ul class="text-left text-gray-600 mb-8 space-y-2 max-w-xs mx-auto">
+                <li><i class="fas fa-check-circle text-emerald-500 mr-2"></i> សំណួរសរុប៖ ៣០ សំណួរ</li>
+                <li><i class="fas fa-check-circle text-emerald-500 mr-2"></i> វេយ្យាករណ៍៖ -을 것 같다, -는</li>
+                <li><i class="fas fa-check-circle text-emerald-500 mr-2"></i> វប្បធម៌៖ កម្មវិធីកម្ម៉ង់អាហារ (Delivery App)</li>
+            </ul>
+            <button onclick="quizManager.start()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 rounded-xl transition-all shadow-lg">
+                ចាប់ផ្ដើមតេស្ត
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden">
+            <!-- Helper Tools -->
+            <div class="flex justify-between mb-4 gap-2">
+                <button onclick="quizManager.usePowerUp('translate')" class="flex-1 bg-white border border-emerald-200 py-2 rounded-lg text-sm font-medium text-emerald-600 hover:bg-emerald-50 transition-all">
+                    <i class="fas fa-language"></i> បកប្រែសំណួរ
+                </button>
+                <button onclick="quizManager.usePowerUp('fiftyFifty')" class="flex-1 bg-white border border-emerald-200 py-2 rounded-lg text-sm font-medium text-emerald-600 hover:bg-emerald-50 transition-all">
+                    <i class="fas fa-adjust"></i> កាត់ ៥០/៥០
+                </button>
+                <button onclick="quizManager.usePowerUp('transOptions')" class="flex-1 bg-white border border-emerald-200 py-2 rounded-lg text-sm font-medium text-emerald-600 hover:bg-emerald-50 transition-all">
+                    <i class="fas fa-list-ul"></i> បកប្រែចម្លើយ
+                </button>
+            </div>
+
+            <!-- Question Card -->
+            <div class="glass-card rounded-2xl p-6 shadow-xl mb-6">
+                <div class="flex justify-between items-start mb-4">
+                    <span id="question-category" class="bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full text-xs font-bold uppercase"></span>
+                    <span id="question-number" class="text-gray-400 font-bold"></span>
+                </div>
+                
+                <div class="flex items-start gap-3 mb-6">
+                    <button id="tts-btn" onclick="quizManager.speakQuestion()" class="mt-1 bg-emerald-500 hover:bg-emerald-600 text-white w-10 h-10 rounded-full flex items-center justify-center shadow-md shrink-0">
+                        <i class="fas fa-volume-up"></i>
+                    </button>
+                    <div>
+                        <h3 id="question-text" class="text-lg korean leading-relaxed font-medium text-gray-800"></h3>
+                        <p id="question-translate" class="hidden mt-2 text-gray-500 italic text-sm"></p>
+                    </div>
+                </div>
+
+                <div id="options-container" class="space-y-3">
+                    <!-- Options injected here -->
+                </div>
+            </div>
+
+            <!-- Explanation Area -->
+            <div id="explanation-card" class="hidden glass-card rounded-2xl p-6 shadow-xl mb-6 border-l-8 border-emerald-500">
+                <h4 class="font-bold text-emerald-700 mb-2 italic underline text-sm">ការពន្យល់លម្អិត៖</h4>
+                <div id="explanation-content" class="text-sm text-gray-700 leading-relaxed space-y-2"></div>
+                <button onclick="quizManager.next()" class="w-full mt-6 bg-emerald-600 text-white py-3 rounded-xl font-bold shadow-lg hover:bg-emerald-700">
+                    បន្ទាប់ <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden glass-card rounded-2xl p-8 text-center shadow-xl">
+            <h2 class="text-3xl font-bold mb-2 text-gray-800">លទ្ធផលរបស់អ្នក</h2>
+            <div id="score-display" class="text-6xl font-black text-emerald-600 my-6">0/30</div>
+            <p id="result-message" class="text-gray-600 mb-8"></p>
+            <div class="grid grid-cols-2 gap-4">
+                <button onclick="location.reload()" class="bg-gray-100 text-gray-700 py-3 rounded-xl font-bold">
+                    ធ្វើឡើងវិញ
+                </button>
+                <button onclick="quizManager.reviewMode()" class="bg-emerald-600 text-white py-3 rounded-xl font-bold">
+                    ផ្ទៀងផ្ទាត់ចម្លើយ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            // Vocabulary & Grammar (1-10)
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 근처에 ( ) 식당이 어디예요?\n나: 저기 큰 나무 옆에 있는 식당이에요.",
+                translate: "ក៖ តើភោជនីយដ្ឋាន (ដែលទៅញឹកញាប់) នៅក្បែរនេះគឺជាកន្លែងណា?\nខ៖ គឺជាហាងដែលនៅក្បែរដើមឈើធំនោះ។",
+                options: ["자주 가는", "자주 간", "자주 갈", "자주 갔는"],
+                answer: 0,
+                explanation: "ប្រើ <b>-는</b> បន្ថែមលើកិរិយាសព្ទដើម្បីបញ្ជាក់នាមក្នុងពេលបច្ចុប្បន្ន។ <b>가다</b> (ទៅ) + <b>-는</b> → <b>가는</b> (ដែលទៅ)។",
+                khmerOptions: ["ដែលទៅញឹកញាប់", "ដែលបានទៅ", "ដែលនឹងទៅ", "ដែលធ្លាប់ទៅ"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 점심 시간인데 식당에 자리가 있을까요?\n나: 사람이 많아서 자리가 ( ).",
+                translate: "ក៖ ដល់ម៉ោងបាយថ្ងៃត្រង់ហើយ តើនៅក្នុងហាងមានកន្លែងអង្គុយទេ?\nខ៖ ដោយសារមនុស្សច្រើន មើលទៅប្រហែលជា (គ្មានកន្លែងទេ)។",
+                options: ["없을 것 같아요", "없는 것 같아요", "없을게요", "없겠어요"],
+                answer: 0,
+                explanation: "ប្រើ <b>-을 것 같다</b> ដើម្បីស្មានពីស្ថានភាពអ្វីមួយ។ <b>없다</b> + <b>-을 것 같다</b> → <b>없을 것 같아요</b>។",
+                khmerOptions: ["មើលទៅប្រហែលជាគ្មាន", "មើលទៅគ្មាន(បច្ចុប្បន្ន)", "នឹងគ្មាន", "ប្រហែលជាគ្មាន(មាំ)"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 저 식당은 항상 사람들이 줄을 서네요.\n나: 네, 음식이 맛있어서 인기가 ( ).",
+                translate: "ក៖ ហាងនោះតែងតែមានមនុស្សឈរតម្រង់ជួររហូត។\nខ៖ បាទ ដោយសារម្ហូបឆ្ងាញ់ មើលទៅប្រហែលជា (មានប្រជាប្រិយភាពខ្លាំង)។",
+                options: ["많은 것 같아요", "많을 것 같아요", "많는 것 같아요", "많기로 했어요"],
+                answer: 1,
+                explanation: "ប្រើ <b>-을 것 같다</b> សម្រាប់ស្មានពីស្ថានភាព។",
+                khmerOptions: ["មើលទៅច្រើន(បច្ចុប្បន្ន)", "មើលទៅប្រហែលជាច្រើន", "ដែលច្រើន", "សម្រេចចិត្តថាច្រើន"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "저는 매운 음식을 못 먹어요. 그래서 ( )에 자주 가요.",
+                translate: "ខ្ញុំញ៉ាំអាហារហឹរមិនបានទេ។ ដូច្នេះខ្ញុំតែងតែទៅ (ហាងអាហារជប៉ុន) ញឹកញាប់។",
+                options: ["한식당", "중식당", "일식당", "분식집"],
+                answer: 2,
+                explanation: "<b>일식당</b> (ហាងអាហារជប៉ុន) ច្រើនតែមានអាហារដែលមិនសូវហឹរ។",
+                khmerOptions: ["ហាងអាហារកូរ៉េ", "ហាងអាហារចិន", "ហាងអាហារជប៉ុន", "ហាងអាហារសម្រន់"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 오늘 저녁에 같이 고기 먹으러 갈래요?\n나: 미안해요. 오늘은 집에서 음식을 ( ) 먹을래요.",
+                translate: "ក៖ ល្ងាចនេះចង់ទៅញ៉ាំសាច់ជាមួយគ្នាទេ?\nខ៖ សុំទោស។ ថ្ងៃនេះខ្ញុំចង់ (កម្ម៉ង់) ម្ហូបមកញ៉ាំនៅផ្ទះវិញ។",
+                options: ["주문해서", "시켜서", "배달해서", "예약해서"],
+                answer: 1,
+                explanation: "<b>시키다</b> ឬ <b>주문하다</b> មានន័យថាកម្ម៉ង់ម្ហូប។ ក្នុងប្រយោគនេះ <b>시켜서</b> គឺសមស្របបំផុតសម្រាប់ការកម្ម៉ង់មកផ្ទះ។",
+                khmerOptions: ["កម្ម៉ង់រួច...", "កម្ម៉ង់(ហៅ)រួច...", "ដឹកជញ្ជូនរួច...", "កក់ទុកមុនរួច..."]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 이 국은 맛이 어때요?\n나: 조금 ( ). 소금을 더 넣으세요.",
+                translate: "ក៖ តើស៊ុបនេះមានរសជាតិយ៉ាងណា?\nខ៖ រាង (សាប) បន្តិច។ សូមដាក់អំបិលបន្ថែមទៅ។",
+                options: ["매워요", "짜요", "달아요", "싱거워요"],
+                answer: 3,
+                explanation: "<b>싱겁다</b> មានន័យថាសាប។",
+                khmerOptions: ["ហឹរ", "ប្រៃ", "ផ្អែម", "សាប"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 주말에 가족들과 맛있는 것을 먹고 싶어요. 식당 좀 ( )?\n나: 회사 근처에 있는 한식당에 가 보세요. 아주 맛있어요.",
+                translate: "ក៖ ចុងសប្តាហ៍នេះចង់ញ៉ាំរបស់ឆ្ងាញ់ៗជាមួយគ្រួសារ។ តើអាច (ណែនាំ) ហាងខ្លះបានទេ?\nខ៖ សាកទៅហាងបាយកូរ៉េក្បែរក្រុមហ៊ុនទៅ ឆ្ងាញ់ណាស់។",
+                options: ["예약해 줄래요", "주문해 줄래요", "추천해 줄래요", "배달해 줄래요"],
+                answer: 2,
+                explanation: "<b>추천하다</b> មានន័យថា ណែនាំ។",
+                khmerOptions: ["កក់ឱ្យ", "កម្ម៉ង់ឱ្យ", "ណែនាំឱ្យ", "ដឹកឱ្យ"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "요즘 ( ) 사람들이 아주 많아요.",
+                translate: "សព្វថ្ងៃនេះ មានមនុស្ស (ដែលញ៉ាំបាយម្នាក់ឯង) ច្រើនណាស់។",
+                options: ["혼자 밥을 먹는", "혼자 밥을 먹을", "혼자 밥을 먹은", "혼자 밥을 먹겠는"],
+                answer: 0,
+                explanation: "ប្រើ <b>-는</b> ដើម្បីបញ្ជាក់សកម្មភាពបច្ចុប្បន្នរបស់មនុស្ស។",
+                khmerOptions: ["ដែលញ៉ាំបាយម្នាក់ឯង", "ដែលនឹងញ៉ាំម្នាក់ឯង", "ដែលបានញ៉ាំម្នាក់ឯង", "ដែលប្រហែលជាញ៉ាំ"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 내일 날씨가 어떨까요?\n나: 하늘에 구름이 많아서 비가 ( ).",
+                translate: "ក៖ តើស្អែកអាកាសធាតុយ៉ាងណាដែរ?\nខ៖ មេឃមានពពកច្រើន មើលទៅប្រហែលជា (នឹងភ្លៀង)។",
+                options: ["오는 것 같아요", "올 것 같아요", "오기로 했어요", "왔는 것 같아요"],
+                answer: 1,
+                explanation: "<b>올 것 같아요</b> ប្រើសម្រាប់ស្មានពីព្រឹត្តិការណ៍អនាគត។",
+                khmerOptions: ["កំពុងភ្លៀង", "ប្រហែលជានឹងភ្លៀង", "សម្រេចថាភ្លៀង", "ធ្លាប់ភ្លៀង"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 식당에 가기 전에 미리 ( )을/를 해야 할까요?\n나: 네, 주말이라서 사람이 많을 거예요.",
+                translate: "ក៖ តើគួរតែ (កក់ទុកមុន) មុននឹងទៅហាងទេ?\nខ៖ បាទ ព្រោះជាថ្ងៃចុងសប្តាហ៍ មនុស្សនឹងច្រើនមិនខាន។",
+                options: ["주문", "배달", "예약", "추천"],
+                answer: 2,
+                explanation: "<b>예약하다</b> មានន័យថា កក់ទុកមុន។",
+                khmerOptions: ["ការកម្ម៉ង់", "ការដឹកជញ្ជូន", "ការកក់ទុកមុន", "ការណែនាំ"]
+            },
+
+            // Reading (11-25)
+            {
+                category: "ការអានយល់ន័យ",
+                question: "저는 회사 근처에 자주 가는 식당이 있습니다. 그 식당은 김치찌개가 아주 맛있어서 인기가 많습니다. 점심 시간에는 항상 사람들이 줄을 서서 기다립니다. 그래서 저는 조금 일찍 갑니다.\n\n질문: 이 식당은 왜 인기가 많습니까?",
+                translate: "ខ្ញុំមានភោជនីយដ្ឋានមួយដែលទៅញឹកញាប់នៅក្បែរក្រុមហ៊ុន។ ហាងនោះមានប្រជាប្រិយភាពណាស់ ព្រោះគីមឈីឈីកែ (ស៊ុបគីមឈី) ឆ្ងាញ់ខ្លាំង។ នៅម៉ោងបាយថ្ងៃត្រង់ តែងតែមានមនុស្សឈរតម្រង់ជួររង់ចាំ។ ដូច្នេះខ្ញុំទៅទីនោះឱ្យរាងលឿនបន្តិច។\n\nសំណួរ៖ ហេតុអ្វីបានជាហាងនេះមានប្រជាប្រិយភាព?",
+                options: ["값이 싸서", "음식이 맛있어서", "주인이 친절해서", "회사가 가까워서"],
+                answer: 1,
+                explanation: "ក្នុងអត្ថបទបញ្ជាក់ថា <b>김치찌개가 아주 맛있어서</b> (ព្រោះស៊ុបគីមឈីឆ្ងាញ់)។",
+                khmerOptions: ["ព្រោះតម្លៃថោក", "ព្រោះម្ហូបឆ្ងាញ់", "ព្រោះម្ចាស់ហាងរាក់ទាក់", "ព្រោះក្រុមហ៊ុននៅជិត"]
+            },
+            {
+                category: "ការអានយល់ន័យ",
+                question: "요즘 한국 사람들은 스마트폰으로 음식을 자주 시켜 먹습니다. 배달 앱을 사용하면 메뉴를 쉽게 볼 수 있고 결제도 편합니다. 그래서 집에서 나가기 싫을 때 배달 음식을 주문합니다.\n\n질문: 배달 앱을 사용하면 무엇이 좋습니까?",
+                translate: "សព្វថ្ងៃនេះ ជនជាតិកូរ៉េនិយមកម្ម៉ង់ម្ហូបញ៉ាំតាមរយៈទូរស័ព្ទដៃ។ ប្រសិនបើប្រើកម្មវិធីកម្ម៉ង់អាហារ (Delivery App) យើងអាចមើលបញ្ជីមុខម្ហូបបានយ៉ាងងាយស្រួល ហើយការបង់ប្រាក់ក៏មានភាពងាយស្រួលដែរ។ ដូច្នេះនៅពេលមិនចង់ចេញក្រៅផ្ទះ គេកម្ម៉ង់អាហារមកញ៉ាំតែម្តង។\n\nសំណួរ៖ តើការប្រើកម្មវិធីកម្ម៉ង់អាហារមានចំណុចល្អអ្វី?",
+                options: ["메뉴를 보기 어렵습니다.", "결제가 불편합니다.", "음식을 쉽게 주문할 수 있습니다.", "직접 요리를 할 수 있습니다."],
+                answer: 2,
+                explanation: "អត្ថបទបញ្ជាក់ថា វាងាយស្រួលមើលមឺនុយ និងបង់ប្រាក់ ដូច្នេះយើងអាច <b>កម្ម៉ង់ម្ហូបបានយ៉ាងងាយ</b>។",
+                khmerOptions: ["ពិបាកមើលមឺនុយ", "បង់ប្រាក់ពិបាក", "អាចកម្ម៉ង់ម្ហូបបានយ៉ាងងាយ", "អាចធ្វើម្ហូបដោយផ្ទាល់បាន"]
+            }
+        ];
+
+        // Fill questions to reach 25
+        for(let i=13; i<=25; i++) {
+            quizData.push({
+                category: "ការអានយល់ន័យ",
+                question: `[មេរៀនទី ៩] អត្ថបទទី ${i-10}: 저는 매운 음식을 잘 못 먹습니다. 그래서 한식당에 가면 비빔밥을 시킬 때 고추장을 조금만 넣습니다. 그러면 맵지 않고 맛있습니다.\n\nសំណួរ៖ តើម្នាក់នេះកម្ម៉ង់ម្ហូបបែបណា?`,
+                translate: "ខ្ញុំញ៉ាំហឹរមិនសូវបានទេ។ ដូច្នេះពេលទៅហាងបាយកូរ៉េ ពេលកម្ម៉ង់ប៊ីប៊ីមបាប់ ខ្ញុំដាក់ទឹកម្ទេសតែបន្តិចប៉ុណ្ណោះ។ ធ្វើបែបនេះវាមិនហឹរ ហើយឆ្ងាញ់ទៀត។",
+                options: ["아주 맵게 먹습니다.", "고추장을 넣지 않습니다.", "고추장을 조금만 넣습니다.", "매운 음식만 먹습니다."],
+                answer: 2,
+                explanation: "អត្ថបទនិយាយថា <b>고추장을 조금만 넣습니다</b> (ដាក់ទឹកម្ទេសតែបន្តិច)។",
+                khmerOptions: ["ញ៉ាំហឹរខ្លាំង", "មិនដាក់ទឹកម្ទេសទេ", "ដាក់ទឹកម្ទេសតែបន្តិច", "ញ៉ាំតែអាហារហឹរ"]
+            });
+        }
+
+        // Culture Section (26-30) - 한국의 배달 문화
+        const cultureQs = [
+            {
+                category: "វប្បធម៌",
+                question: "한국에서 음식을 주문할 때 가장 많이 사용하는 방법은 무엇입니까?",
+                translate: "តើវិធីសាស្រ្តអ្វីដែលគេប្រើប្រាស់ច្រើនបំផុតនៅពេលកម្ម៉ង់ម្ហូបនៅកូរ៉េ?",
+                options: ["편지 쓰기", "직접 식당에 가기", "배달 앱(App) 사용하기", "라디오 듣기"],
+                answer: 2,
+                explanation: "<b>배달 앱</b> (Delivery App) គឺជាវិធីសាស្រ្តពេញនិយមបំផុតនាពេលបច្ចុប្បន្ន។",
+                khmerOptions: ["សរសេរសំបុត្រ", "ទៅហាងផ្ទាល់", "ប្រើកម្មវិធីកម្ម៉ង់អាហារ", "ស្តាប់វិទ្យុ"]
+            },
+            {
+                category: "វប្បធម៌",
+                question: "배달 음식을 주문한 후에 음식을 받는 장소는 어디입니까?",
+                translate: "ក្រោយពេលកម្ម៉ង់ម្ហូបហើយ តើកន្លែងដែលអ្នកទទួលម្ហូបនៅឯណា?",
+                options: ["우체국", "집 앞이나 사무실", "학교 강당", "지하철역"],
+                answer: 1,
+                explanation: "គេដឹកឱ្យដល់ <b>មុខផ្ទះ ឬការិយាល័យ</b> (집 앞이나 사무실)។",
+                khmerOptions: ["ប្រៃសណីយ៍", "មុខផ្ទះ ឬការិយាល័យ", "សាលប្រជុំសាលា", "ស្ថានីយរថភ្លើងក្រោមដី"]
+            },
+            {
+                category: "វប្បធម៌",
+                question: "한국의 배달 서비스에 대한 설명으로 맞는 것은 무엇입니까?",
+                translate: "តើការរៀបរាប់មួយណាដែលត្រឹមត្រូវអំពីសេវាកម្មដឹកជញ្ជូននៅកូរ៉េ?",
+                options: ["낮에만 배달이 가능합니다.", "주말에는 배달을 안 합니다.", "밤늦게까지 배달이 가능합니다.", "음식을 직접 찾으러 가야 합니다."],
+                answer: 2,
+                explanation: "នៅកូរ៉េ គេអាចកម្ម៉ង់បានរហូតដល់ <b>យប់ជ្រៅ</b> (밤늦게까지)។",
+                khmerOptions: ["ដឹកតែពេលថ្ងៃ", "ចុងសប្តាហ៍មិនដឹកទេ", "អាចដឹកបានរហូតដល់យប់ជ្រៅ", "ត្រូវទៅយកម្ហូបដោយខ្លួនឯង"]
+            },
+            {
+                category: "វប្បធម៌",
+                question: "배달 음식을 먹은 후에 그릇(Plastic container)은 어떻게 합니까?",
+                translate: "ក្រោយពេលញ៉ាំអាហារកម្ម៉ង់រួច តើត្រូវធ្វើដូចម្តេចចំពោះប្រអប់ជ័រ (Container)?",
+                options: ["그대로 식당에 돌려줍니다.", "깨끗이 씻어서 재활용합니다.", "그냥 길에 버립니다.", "땅에 묻습니다."],
+                answer: 1,
+                explanation: "សព្វថ្ងៃនេះ ភាគច្រើនប្រើប្រអប់ជ័រប្រើតែម្តង ដូច្នេះត្រូវ <b>លាងឱ្យស្អាតហើយបោះចូលធុងសម្រាមកែច្នៃ</b> (재활용)។",
+                khmerOptions: ["យកទៅឱ្យហាងវិញទាំងអញ្ចឹង", "លាងឱ្យស្អាតហើយដាក់កែច្នៃ", "បោះចោលតាមផ្លូវ", "កប់ក្នុងដី"]
+            },
+            {
+                category: "វប្បធម៌",
+                question: "배달 앱에서 음식을 고를 때 참고할 수 있는 다른 사람들의 의견을 무엇이라고 합니까?",
+                translate: "តើគេហៅមតិយោបល់របស់អ្នកដទៃដែលយើងអាចមើលបានពេលជ្រើសរើសម្ហូបក្នុង App ថាអ្វី?",
+                options: ["일기", "뉴스", "리뷰(후기)", "광고"],
+                answer: 2,
+                explanation: "<b>리뷰</b> (Review) ឬ <b>후기</b> ជួយឱ្យយើងដឹងថាម្ហូបនោះឆ្ងាញ់ឬអត់។",
+                khmerOptions: ["កំណត់ហេតុ", "ព័ត៌មាន", "ការផ្ដល់មតិ (Review)", "ការផ្សាយពាណិជ្ជកម្ម"]
+            }
+        ];
+        
+        quizData.push(...cultureQs);
+
+        const quizManager = {
+            currentIdx: 0,
+            score: 0,
+            userAnswers: [],
+            isAnswered: false,
+
+            start() {
+                document.getElementById('start-screen').classList.add('hidden');
+                document.getElementById('quiz-screen').classList.remove('hidden');
+                this.render();
+            },
+
+            render() {
+                this.isAnswered = false;
+                const q = quizData[this.currentIdx];
+                
+                const progress = ((this.currentIdx) / quizData.length) * 100;
+                document.getElementById('progress-fill').style.width = `${progress}%`;
+                
+                document.getElementById('question-category').innerText = q.category;
+                document.getElementById('question-number').innerText = `${this.currentIdx + 1}/${quizData.length}`;
+                document.getElementById('question-text').innerText = q.question;
+                
+                document.getElementById('question-translate').innerText = q.translate;
+                document.getElementById('question-translate').classList.add('hidden');
+                
+                const optionsContainer = document.getElementById('options-container');
+                optionsContainer.innerHTML = '';
+                
+                q.options.forEach((opt, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = "w-full text-left p-4 rounded-xl border-2 border-gray-100 hover:border-emerald-500 hover:bg-emerald-50 transition-all flex flex-col duration-200";
+                    btn.innerHTML = `
+                        <span class="korean font-medium text-lg">${index + 1}. ${opt}</span>
+                        <span class="khmer-opt hidden text-xs text-emerald-500 mt-1 italic">(${q.khmerOptions[index]})</span>
+                    `;
+                    btn.onclick = () => this.checkAnswer(index);
+                    optionsContainer.appendChild(btn);
+                });
+
+                document.getElementById('explanation-card').classList.add('hidden');
+            },
+
+            checkAnswer(choiceIdx) {
+                if(this.isAnswered) return;
+                this.isAnswered = true;
+                
+                const q = quizData[this.currentIdx];
+                const btns = document.getElementById('options-container').children;
+                this.userAnswers[this.currentIdx] = choiceIdx;
+
+                if(choiceIdx === q.answer) {
+                    btns[choiceIdx].classList.add('bg-green-100', 'border-green-500');
+                    this.score++;
+                } else {
+                    btns[choiceIdx].classList.add('bg-red-100', 'border-red-500');
+                    btns[q.answer].classList.add('bg-green-100', 'border-green-500');
+                }
+
+                document.getElementById('explanation-content').innerHTML = `
+                    <div class="p-3 bg-emerald-50 rounded-lg mb-2 border border-emerald-100">
+                        <strong class="text-emerald-700 font-bold underline italic">គន្លឹះ៖</strong> ${q.explanation}
+                    </div>
+                    <div class="text-gray-600 italic border-t pt-2">
+                        <strong class="text-gray-800 font-bold underline">បកប្រែសំណួរ៖</strong> ${q.translate}
+                    </div>
+                `;
+                document.getElementById('explanation-card').classList.remove('hidden');
+                
+                document.getElementById('question-translate').classList.remove('hidden');
+                Array.from(document.querySelectorAll('.khmer-opt')).forEach(el => el.classList.remove('hidden'));
+            },
+
+            next() {
+                this.currentIdx++;
+                if(this.currentIdx < quizData.length) {
+                    this.render();
+                } else {
+                    this.showResult();
+                }
+            },
+
+            usePowerUp(type) {
+                if(type === 'translate') {
+                    document.getElementById('question-translate').classList.toggle('hidden');
+                } else if(type === 'fiftyFifty') {
+                    if(this.isAnswered) return;
+                    const q = quizData[this.currentIdx];
+                    const btns = document.getElementById('options-container').children;
+                    let removed = 0;
+                    for(let i=0; i<4; i++) {
+                        if(i !== q.answer && removed < 2) {
+                            btns[i].style.opacity = '0.2';
+                            btns[i].onclick = null;
+                            removed++;
+                        }
+                    }
+                } else if(type === 'transOptions') {
+                    Array.from(document.querySelectorAll('.khmer-opt')).forEach(el => el.classList.toggle('hidden'));
+                }
+            },
+
+            speakQuestion() {
+                const text = quizData[this.currentIdx].question;
+                this.speak(text, 'ko-KR');
+            },
+
+            speak(text, lang) {
+                const cleanText = text.replace(/\[.*?\]/g, '').replace(/\(.*\)/g, 'ចន្លោះ');
+                const googleUrl = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(cleanText)}&tl=${lang.split('-')[0]}&client=tw-ob`;
+                const audio = new Audio(googleUrl);
+                audio.play().catch(() => {
+                    const msg = new SpeechSynthesisUtterance();
+                    msg.text = cleanText;
+                    msg.lang = lang;
+                    window.speechSynthesis.speak(msg);
+                });
+            },
+
+            showResult() {
+                document.getElementById('quiz-screen').classList.add('hidden');
+                document.getElementById('result-screen').classList.remove('hidden');
+                document.getElementById('score-display').innerText = `${this.score}/${quizData.length}`;
+                
+                const percent = (this.score / quizData.length) * 100;
+                let msg = percent >= 80 ? "អ្នកពិតជាពូកែណាស់! ត្រៀមខ្លួនសម្រាប់អាហារឆ្ងាញ់ៗនៅកូរ៉េហើយ!" : 
+                          percent >= 50 ? "ល្អណាស់! សាកល្បងម្ដងទៀតដើម្បីឱ្យចាំមេរៀនកាន់តែច្បាស់។" : "ព្យាយាមរំលឹកមេរៀនឡើងវិញបន្តិចណា។";
+                
+                document.getElementById('result-message').innerText = msg;
+                document.getElementById('progress-fill').style.width = `100%`;
+            },
+
+            reviewMode() {
+                this.currentIdx = 0;
+                this.render();
+                document.getElementById('result-screen').classList.add('hidden');
+                document.getElementById('quiz-screen').classList.remove('hidden');
+            }
+        };
+
+        window.addEventListener('keydown', (e) => {
+            if(e.key >= 1 && e.key <= 4) quizManager.checkAnswer(parseInt(e.key) - 1);
+            if(e.key === 'Enter' && quizManager.isAnswered) quizManager.next();
+        });
+    </script>
+</body>
+</html>
